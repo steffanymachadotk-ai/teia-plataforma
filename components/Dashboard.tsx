@@ -24,6 +24,7 @@ import {
 import { useEffect, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import EducatorsModule from "./EducatorsModule";
+import TeiaIntelligenceModule from "./TeiaIntelligenceModule";
 
 const menuItems = [
   { name: "Visão Geral", icon: LayoutDashboard },
@@ -56,21 +57,7 @@ export default function Dashboard() {
         return <EducatorsModule />;
 
       case "TEIA Intelligence":
-        return (
-          <ModulePage
-            icon={GraduationCap}
-            title="Educadores"
-            description="Conecte profissionais e fortaleça práticas pedagógicas inclusivas."
-            tag="GESTÃO DE EDUCADORES"
-            action="Adicionar educador"
-          >
-            <ModuleCard title="Equipe pedagógica" description="Visualize e organize os educadores da plataforma." />
-            <ModuleCard title="Colaboração" description="Promova colaboração entre profissionais da educação." />
-            <ModuleCard title="Atuação pedagógica" description="Organize informações e práticas pedagógicas." />
-          </ModulePage>
-        );
-
-      case "TEIA Intelligence":
+        return <TeiaIntelligenceModule />;
         return (
           <ModulePage
             icon={Brain}
