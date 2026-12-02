@@ -1,0 +1,32 @@
+name: Verificação da aplicação
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - banco-postgresql
+
+jobs:
+  validar:
+    name: Instalar dependências e compilar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Validar e atualizar arquivo de dependências
+        run: npm install --package-lock-only
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Compilar aplicação
+        run: npm run build
