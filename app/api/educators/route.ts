@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
+import { getSql } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -8,6 +8,7 @@ const text = (value: unknown, max: number) =>
 
 export async function GET() {
   try {
+    const sql = getSql();
     const educators = await sql`
       SELECT id, name, role, institution, email, notes,
              created_at AS "createdAt", updated_at AS "updatedAt"
@@ -30,6 +31,7 @@ export async function POST(request: NextRequest) {
   if (!name) return NextResponse.json({ error: "O nome do educador é obrigatório." }, { status: 400 });
 
   try {
+    const sql = getSql();
     const [educator] = await sql`
       INSERT INTO educators (name, role, institution, email, notes)
       VALUES (
