@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const sql = getSql();
-    const [student] = await sql`
+    const result = await sql`
       INSERT INTO students (name, age, class_name, institution, notes)
       VALUES (
         ${name}, ${text(body.age, 30)}, ${text(body.className, 120)},
@@ -42,6 +42,10 @@ export async function POST(request: NextRequest) {
       RETURNING id, name, age, class_name AS "className", institution, notes,
                 created_at AS "createdAt", updated_at AS "updatedAt"
     `;
+    const student = Array.isArray(result) ? result[0] : undefined;
+    if (!student) {
+      return NextResponse.json({ error: "Não foi possível confirmar o cadastro." }, { status: 500 });
+    }
     return NextResponse.json({ student }, { status: 201 });
   } catch (error) {
     console.error("Falha ao cadastrar estudante:", error);
