@@ -197,7 +197,6 @@ export default function Dashboard() {
 
 function StudentModule() {
   const [students, setStudents] = useState<Student[]>([]);
-  const [loaded, setLoaded] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
@@ -208,96 +207,79 @@ function StudentModule() {
   const [institution, setInstitution] = useState("");
   const [notes, setNotes] = useState("");
 
-  // Carrega os estudantes após a montagem do componente.
+  // Consulta os registros persistidos no PostgreSQL pela API.
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const savedStudents = window.localStorage.getItem("teia_students");
-
-      if (savedStudents) {
-        try {
-          const parsedStudents: Student[] = JSON.parse(savedStudents);
-          setStudents(Array.isArray(parsedStudents) ? parsedStudents : []);
-        } catch {
-          setStudents([]);
-        }
+    let cancelled = false;
+    async function loadStudents() {
+      try {
+        const response = await fetch("/api/students", { cache: "no-store" });
+        const data: { students?: Student[]; error?: string } = await response.json();
+        if (!response.ok) throw new Error(data.error || "Falha ao carregar estudantes.");
+        if (!cancelled) setStudents(Array.isArray(data.students) ? data.students : []);
+      } catch (error) {
+        console.error(error);
+        if (!cancelled) window.alert("Não foi possível carregar os estudantes do banco de dados.");
       }
-
-      setLoaded(true);
-    });
-
-    return () => window.cancelAnimationFrame(frame);
+    }
+    void loadStudents();
+    return () => { cancelled = true; };
   }, []);
 
-  // Salva automaticamente sempre que a lista mudar
-  useEffect(() => {
-  if (!loaded) return;
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!name.trim()) return;
 
-  localStorage.setItem("teia_students", JSON.stringify(students));
-}, [students, loaded]);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-
-  if (!name.trim()) return;
-
-  if (editingStudent) {
-    // Atualiza o estudante existente, preservando seu ID
-    setStudents((previous) =>
-      previous.map((student) =>
-        student.id === editingStudent.id
-          ? {
-              ...student,
-              name: name.trim(),
-              age,
-              className: className.trim(),
-              institution: institution.trim(),
-              notes: notes.trim(),
-            }
-          : student
-      )
-    );
-  } else {
-    // Cria um novo estudante
-    const newStudent: Student = {
-      id: Date.now(),
-      name: name.trim(),
-      age,
-      className: className.trim(),
-      institution: institution.trim(),
-      notes: notes.trim(),
+    const payload = {
+      name: name.trim(), age, className: className.trim(),
+      institution: institution.trim(), notes: notes.trim(),
     };
 
-    setStudents((previous) => [newStudent, ...previous]);
+    try {
+      const response = await fetch("/api/students", {
+        method: editingStudent ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editingStudent ? { ...payload, id: editingStudent.id } : payload),
+      });
+      const data: { student?: Student; error?: string } = await response.json();
+      if (!response.ok || !data.student) throw new Error(data.error || "Não foi possível salvar o estudante.");
+      setStudents(previous => editingStudent
+        ? previous.map(student => student.id === data.student!.id ? data.student! : student)
+        : [data.student!, ...previous]);
+      setName("");
+      setAge("");
+      setClassName("");
+      setInstitution("");
+      setNotes("");
+      setEditingStudent(null);
+      setFormOpen(false);
+    } catch (error) {
+      console.error(error);
+      window.alert(error instanceof Error ? error.message : "Erro ao salvar estudante.");
+    }
   }
 
-  // Limpa o formulário após salvar
-  setName("");
-  setAge("");
-  setClassName("");
-  setInstitution("");
-  setNotes("");
-  setEditingStudent(null);
-  setFormOpen(false);
-}
-
   function editStudent(student: Student) {
-  setEditingStudent(student);
+    setEditingStudent(student);
+    setName(student.name);
+    setAge(String(student.age ?? ""));
+    setClassName(student.className ?? "");
+    setInstitution(student.institution ?? "");
+    setNotes(student.notes ?? "");
+    setFormOpen(true);
+  }
 
-  setName(student.name);
-  setAge(student.age);
-  setClassName(student.className);
-  setInstitution(student.institution);
-  setNotes(student.notes);
-
-  setFormOpen(true);
-}
-
-  function deleteStudent(id: number) {
+  async function deleteStudent(id: number) {
     const confirmed = window.confirm("Deseja realmente excluir este estudante?");
-
     if (!confirmed) return;
-
-    setStudents((previous) => previous.filter((student) => student.id !== id));
+    try {
+      const response = await fetch(`/api/students?id=${encodeURIComponent(String(id))}`, { method: "DELETE" });
+      const data: { error?: string } = await response.json();
+      if (!response.ok) throw new Error(data.error || "Não foi possível excluir o estudante.");
+      setStudents(previous => previous.filter(student => student.id !== id));
+    } catch (error) {
+      console.error(error);
+      window.alert(error instanceof Error ? error.message : "Erro ao excluir estudante.");
+    }
   }
 
   const filteredStudents = students.filter((student =>
