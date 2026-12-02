@@ -25,7 +25,6 @@ type Educator = {
 
 export default function EducatorsModule() {
   const [educators, setEducators] = useState<Educator[]>([]);
-  const [loaded, setLoaded] = useState(false);
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -36,30 +35,23 @@ export default function EducatorsModule() {
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
 
+  // Consulta os educadores persistidos no PostgreSQL.
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const saved = window.localStorage.getItem("teia_educators");
-
-      if (saved) {
-        try {
-          const parsedEducators: Educator[] = JSON.parse(saved);
-          setEducators(Array.isArray(parsedEducators) ? parsedEducators : []);
-        } catch {
-          setEducators([]);
-        }
+    let cancelled = false;
+    async function loadEducators() {
+      try {
+        const response = await fetch("/api/educators", { cache: "no-store" });
+        const data: { educators?: Educator[]; error?: string } = await response.json();
+        if (!response.ok) throw new Error(data.error || "Falha ao carregar educadores.");
+        if (!cancelled) setEducators(Array.isArray(data.educators) ? data.educators : []);
+      } catch (error) {
+        console.error(error);
+        if (!cancelled) window.alert("Não foi possível carregar os educadores do banco de dados.");
       }
-
-      setLoaded(true);
-    });
-
-    return () => window.cancelAnimationFrame(frame);
+    }
+    void loadEducators();
+    return () => { cancelled = true; };
   }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-
-    localStorage.setItem("teia_educators", JSON.stringify(educators));
-  }, [educators, loaded]);
 
   function resetForm() {
     setName("");
@@ -84,59 +76,52 @@ export default function EducatorsModule() {
   function editEducator(educator: Educator) {
     setEditingId(educator.id);
     setName(educator.name);
-    setRole(educator.role);
-    setInstitution(educator.institution);
-    setEmail(educator.email);
-    setNotes(educator.notes);
+    setRole(educator.role ?? "");
+    setInstitution(educator.institution ?? "");
+    setEmail(educator.email ?? "");
+    setNotes(educator.notes ?? "");
     setFormOpen(true);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     if (!name.trim()) return;
 
-    if (editingId !== null) {
-      setEducators((previous) =>
-        previous.map((educator) =>
-          educator.id === editingId
-            ? {
-                ...educator,
-                name: name.trim(),
-                role: role.trim(),
-                institution: institution.trim(),
-                email: email.trim(),
-                notes: notes.trim(),
-              }
-            : educator
-        )
-      );
-    } else {
-      const newEducator: Educator = {
-        id: Date.now(),
-        name: name.trim(),
-        role: role.trim(),
-        institution: institution.trim(),
-        email: email.trim(),
-        notes: notes.trim(),
-      };
+    const payload = {
+      name: name.trim(), role: role.trim(), institution: institution.trim(),
+      email: email.trim(), notes: notes.trim(),
+    };
 
-      setEducators((previous) => [newEducator, ...previous]);
+    try {
+      const response = await fetch("/api/educators", {
+        method: editingId !== null ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editingId !== null ? { ...payload, id: editingId } : payload),
+      });
+      const data: { educator?: Educator; error?: string } = await response.json();
+      if (!response.ok || !data.educator) throw new Error(data.error || "Não foi possível salvar o educador.");
+      setEducators(previous => editingId !== null
+        ? previous.map(educator => educator.id === data.educator!.id ? data.educator! : educator)
+        : [data.educator!, ...previous]);
+      resetForm();
+    } catch (error) {
+      console.error(error);
+      window.alert(error instanceof Error ? error.message : "Erro ao salvar educador.");
     }
-
-    resetForm();
   }
 
-  function deleteEducator(id: number) {
-    const confirmed = window.confirm(
-      "Deseja realmente excluir este educador?"
-    );
-
+  async function deleteEducator(id: number) {
+    const confirmed = window.confirm("Deseja realmente excluir este educador?");
     if (!confirmed) return;
-
-    setEducators((previous) =>
-      previous.filter((educator) => educator.id !== id)
-    );
+    try {
+      const response = await fetch(`/api/educators?id=${encodeURIComponent(String(id))}`, { method: "DELETE" });
+      const data: { error?: string } = await response.json();
+      if (!response.ok) throw new Error(data.error || "Não foi possível excluir o educador.");
+      setEducators(previous => previous.filter(educator => educator.id !== id));
+    } catch (error) {
+      console.error(error);
+      window.alert(error instanceof Error ? error.message : "Erro ao excluir educador.");
+    }
   }
 
   const filteredEducators = educators.filter((educator) =>
