@@ -37,3 +37,19 @@ Abra http://localhost:3000.
 
 ## Observações
 Esta entrega é o scaffold visual inicial. Ainda não contém autenticação, banco de dados, API de IA ou persistência. Não inserir dados reais de estudantes.
+
+
+## Banco de dados PostgreSQL
+
+A estrutura inicial do banco está em `database/migrations/001_estrutura_inicial.sql`.
+Crie um projeto PostgreSQL no Neon, execute o SQL no editor do Neon e configure
+`DATABASE_URL` nas variáveis de ambiente do servidor. Nunca publique credenciais.
+
+Rotas iniciais:
+- `GET /api/students` e `POST /api/students`
+- `GET /api/educators` e `POST /api/educators`
+
+A migração cria as tabelas `students`, `educators` e `learning_profiles`,
+com duas chaves estrangeiras para relacionar perfis de aprendizagem a estudantes
+e educadores. Os formulários atuais ainda usam armazenamento local do navegador;
+a integração completa do CRUD com estas rotas é uma etapa posterior.
