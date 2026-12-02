@@ -22,7 +22,8 @@ import {
   Pencil,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { CSSProperties, FormEvent } from "react";
+import type { CSSProperties, FormEvent, ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import EducatorsModule from "./EducatorsModule";
 import TeiaIntelligenceModule from "./TeiaIntelligenceModule";
 
@@ -220,20 +221,25 @@ function StudentModule() {
   const [institution, setInstitution] = useState("");
   const [notes, setNotes] = useState("");
 
-  // Carrega os estudantes salvos no navegador
+  // Carrega os estudantes após a montagem do componente.
   useEffect(() => {
-  const savedStudents = localStorage.getItem("teia_students");
+    const frame = window.requestAnimationFrame(() => {
+      const savedStudents = window.localStorage.getItem("teia_students");
 
-  if (savedStudents) {
-    try {
-      setStudents(JSON.parse(savedStudents));
-    } catch {
-      setStudents([]);
-    }
-  }
+      if (savedStudents) {
+        try {
+          const parsedStudents: Student[] = JSON.parse(savedStudents);
+          setStudents(Array.isArray(parsedStudents) ? parsedStudents : []);
+        } catch {
+          setStudents([]);
+        }
+      }
 
-  setLoaded(true);
-}, []);
+      setLoaded(true);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   // Salva automaticamente sempre que a lista mudar
   useEffect(() => {
@@ -780,7 +786,8 @@ function Overview({ onNavigate }: { onNavigate: (menu: string) => void }) {
    COMPONENTES GERAIS
 ===================================================== */
 
-function Metric({ icon: Icon, color, tag, value, title, growth }: any) {
+type MetricProps = { icon: LucideIcon; color: string; tag: string; value: string | number; title: string; growth: string };
+function Metric({ icon: Icon, color, tag, value, title, growth }: MetricProps) {
   return (
     <div className="teia-metric-card">
       <div className="teia-metric-top">
@@ -797,7 +804,8 @@ function Metric({ icon: Icon, color, tag, value, title, growth }: any) {
   );
 }
 
-function ActivityItem({ icon: Icon, color, title, text, time }: any) {
+type ActivityItemProps = { icon: LucideIcon; color: string; title: string; text: string; time: string };
+function ActivityItem({ icon: Icon, color, title, text, time }: ActivityItemProps) {
   return (
     <div className="teia-activity-item">
       <div className={`teia-activity-icon ${color}`}><Icon size={17} /></div>
@@ -807,7 +815,8 @@ function ActivityItem({ icon: Icon, color, title, text, time }: any) {
   );
 }
 
-function ModulePage({ icon: Icon, title, description, tag, action, children }: any) {
+type ModulePageProps = { icon: LucideIcon; title: string; description: string; tag: string; action?: string; children: ReactNode };
+function ModulePage({ icon: Icon, title, description, tag, action, children }: ModulePageProps) {
   return (
     <div className="teia-module-page">
       <div className="teia-module-welcome">
@@ -827,7 +836,8 @@ function ModulePage({ icon: Icon, title, description, tag, action, children }: a
   );
 }
 
-function ModuleCard({ title, description }: any) {
+type ModuleCardProps = { title: string; description: string };
+function ModuleCard({ title, description }: ModuleCardProps) {
   return (
     <article className="teia-module-card">
       <div className="teia-module-card-top">
