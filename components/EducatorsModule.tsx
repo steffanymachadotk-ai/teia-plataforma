@@ -37,17 +37,22 @@ export default function EducatorsModule() {
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
-    const saved = localStorage.getItem("teia_educators");
+    const frame = window.requestAnimationFrame(() => {
+      const saved = window.localStorage.getItem("teia_educators");
 
-    if (saved) {
-      try {
-        setEducators(JSON.parse(saved));
-      } catch {
-        setEducators([]);
+      if (saved) {
+        try {
+          const parsedEducators: Educator[] = JSON.parse(saved);
+          setEducators(Array.isArray(parsedEducators) ? parsedEducators : []);
+        } catch {
+          setEducators([]);
+        }
       }
-    }
 
-    setLoaded(true);
+      setLoaded(true);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
