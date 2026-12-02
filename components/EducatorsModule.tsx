@@ -38,7 +38,7 @@ export default function EducatorsModule() {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const saved = localStorage.getItem("teia_educators");
+      const saved = window.localStorage.getItem("teia_educators");
 
       if (saved) {
         try {

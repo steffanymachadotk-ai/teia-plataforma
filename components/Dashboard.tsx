@@ -59,19 +59,6 @@ export default function Dashboard() {
 
       case "TEIA Intelligence":
         return <TeiaIntelligenceModule />;
-        return (
-          <ModulePage
-            icon={Brain}
-            title="TEIA Intelligence"
-            description="Inteligência artificial aplicada à compreensão de barreiras e possibilidades de aprendizagem."
-            tag="INTELIGÊNCIA PEDAGÓGICA"
-            action="Iniciar análise"
-          >
-            <ModuleCard title="Análise pedagógica" description="Explore possibilidades de análise de contextos de aprendizagem." />
-            <ModuleCard title="Adaptação inteligente" description="Conheça alternativas para tornar conteúdos mais acessíveis." />
-            <ModuleCard title="Recomendações" description="Apoio à tomada de decisão pedagógica, com revisão humana." />
-          </ModulePage>
-        );
 
       case "Aprendizagem":
         return (
@@ -221,10 +208,10 @@ function StudentModule() {
   const [institution, setInstitution] = useState("");
   const [notes, setNotes] = useState("");
 
-  // Carrega os estudantes salvos no navegador
+  // Carrega os estudantes após a montagem do componente.
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const savedStudents = localStorage.getItem("teia_students");
+      const savedStudents = window.localStorage.getItem("teia_students");
 
       if (savedStudents) {
         try {
@@ -505,36 +492,41 @@ function StudentModule() {
                   {student.name.charAt(0).toUpperCase()}
                 </div>
 
-                <div style={{ display: "flex", gap: "8px" }}></div>
-                <button
-                  onClick={() => editStudent(student)}
-                  title="Editar estudante"
-                  style={{
-                    border: "none",
-                    background: "#f3f0fa",
-                    color: "#7957d5",
-                    borderRadius: "10px",
-                     padding: "10px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Pencil size={17} />
-                </button>
-
-                <button
-                    onClick={() => deleteStudent(student.id)}
-                    title="Excluir estudante"
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <button
+                    onClick={() => editStudent(student)}
+                    type="button"
+                    title="Editar estudante"
+                    aria-label={`Editar ${student.name}`}
                     style={{
-                    border: "none",
-                    background: "#fff1f2",
-                    color: "#d1495b",
-                    borderRadius: "10px",
-                    padding: "10px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Trash2 size={17} />
-                </button>
+                      border: "none",
+                      background: "#f3f0fa",
+                      color: "#7957d5",
+                      borderRadius: "10px",
+                      padding: "10px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Pencil size={17} />
+                  </button>
+
+                  <button
+                    onClick={() => deleteStudent(student.id)}
+                    type="button"
+                    title="Excluir estudante"
+                    aria-label={`Excluir ${student.name}`}
+                    style={{
+                      border: "none",
+                      background: "#fff1f2",
+                      color: "#d1495b",
+                      borderRadius: "10px",
+                      padding: "10px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                </div>
               </div>
 
               <h3 style={{ margin: "0 0 15px", color: "#211c3a", fontSize: "18px" }}>
@@ -786,15 +778,7 @@ function Overview({ onNavigate }: { onNavigate: (menu: string) => void }) {
    COMPONENTES GERAIS
 ===================================================== */
 
-type MetricProps = {
-  icon: LucideIcon;
-  color: string;
-  tag: string;
-  value: string | number;
-  title: string;
-  growth: string;
-};
-
+type MetricProps = { icon: LucideIcon; color: string; tag: string; value: string | number; title: string; growth: string };
 function Metric({ icon: Icon, color, tag, value, title, growth }: MetricProps) {
   return (
     <div className="teia-metric-card">
@@ -812,14 +796,7 @@ function Metric({ icon: Icon, color, tag, value, title, growth }: MetricProps) {
   );
 }
 
-type ActivityItemProps = {
-  icon: LucideIcon;
-  color: string;
-  title: string;
-  text: string;
-  time: string;
-};
-
+type ActivityItemProps = { icon: LucideIcon; color: string; title: string; text: string; time: string };
 function ActivityItem({ icon: Icon, color, title, text, time }: ActivityItemProps) {
   return (
     <div className="teia-activity-item">
@@ -830,15 +807,7 @@ function ActivityItem({ icon: Icon, color, title, text, time }: ActivityItemProp
   );
 }
 
-type ModulePageProps = {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  tag: string;
-  action?: string;
-  children: ReactNode;
-};
-
+type ModulePageProps = { icon: LucideIcon; title: string; description: string; tag: string; action?: string; children: ReactNode };
 function ModulePage({ icon: Icon, title, description, tag, action, children }: ModulePageProps) {
   return (
     <div className="teia-module-page">
@@ -859,11 +828,7 @@ function ModulePage({ icon: Icon, title, description, tag, action, children }: M
   );
 }
 
-type ModuleCardProps = {
-  title: string;
-  description: string;
-};
-
+type ModuleCardProps = { title: string; description: string };
 function ModuleCard({ title, description }: ModuleCardProps) {
   return (
     <article className="teia-module-card">
