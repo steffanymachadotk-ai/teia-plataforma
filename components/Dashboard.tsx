@@ -59,19 +59,6 @@ export default function Dashboard() {
 
       case "TEIA Intelligence":
         return <TeiaIntelligenceModule />;
-        return (
-          <ModulePage
-            icon={Brain}
-            title="TEIA Intelligence"
-            description="Inteligência artificial aplicada à compreensão de barreiras e possibilidades de aprendizagem."
-            tag="INTELIGÊNCIA PEDAGÓGICA"
-            action="Iniciar análise"
-          >
-            <ModuleCard title="Análise pedagógica" description="Explore possibilidades de análise de contextos de aprendizagem." />
-            <ModuleCard title="Adaptação inteligente" description="Conheça alternativas para tornar conteúdos mais acessíveis." />
-            <ModuleCard title="Recomendações" description="Apoio à tomada de decisão pedagógica, com revisão humana." />
-          </ModulePage>
-        );
 
       case "Aprendizagem":
         return (
@@ -505,36 +492,41 @@ function StudentModule() {
                   {student.name.charAt(0).toUpperCase()}
                 </div>
 
-                <div style={{ display: "flex", gap: "8px" }}></div>
-                <button
-                  onClick={() => editStudent(student)}
-                  title="Editar estudante"
-                  style={{
-                    border: "none",
-                    background: "#f3f0fa",
-                    color: "#7957d5",
-                    borderRadius: "10px",
-                     padding: "10px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Pencil size={17} />
-                </button>
-
-                <button
-                    onClick={() => deleteStudent(student.id)}
-                    title="Excluir estudante"
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <button
+                    onClick={() => editStudent(student)}
+                    type="button"
+                    title="Editar estudante"
+                    aria-label={`Editar ${student.name}`}
                     style={{
-                    border: "none",
-                    background: "#fff1f2",
-                    color: "#d1495b",
-                    borderRadius: "10px",
-                    padding: "10px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Trash2 size={17} />
-                </button>
+                      border: "none",
+                      background: "#f3f0fa",
+                      color: "#7957d5",
+                      borderRadius: "10px",
+                      padding: "10px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Pencil size={17} />
+                  </button>
+
+                  <button
+                    onClick={() => deleteStudent(student.id)}
+                    type="button"
+                    title="Excluir estudante"
+                    aria-label={`Excluir ${student.name}`}
+                    style={{
+                      border: "none",
+                      background: "#fff1f2",
+                      color: "#d1495b",
+                      borderRadius: "10px",
+                      padding: "10px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                </div>
               </div>
 
               <h3 style={{ margin: "0 0 15px", color: "#211c3a", fontSize: "18px" }}>
