@@ -51,3 +51,53 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Não foi possível cadastrar o educador." }, { status: 500 });
   }
 }
+
+export async function PATCH(request: NextRequest) {
+  let body: Record<string, unknown>;
+  try { body = await request.json(); }
+  catch { return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 }); }
+
+  const id = Number(body.id);
+  const name = text(body.name, 160);
+  if (!Number.isSafeInteger(id) || id <= 0 || !name) {
+    return NextResponse.json({ error: "Identificador e nome válidos são obrigatórios." }, { status: 400 });
+  }
+
+  try {
+    const sql = getSql();
+    const result = await sql`
+      UPDATE educators
+      SET name = ${name}, role = ${text(body.role, 120)},
+          institution = ${text(body.institution, 180)},
+          email = ${text(body.email, 254)},
+          notes = ${text(body.notes, 5000)}, updated_at = NOW()
+      WHERE id = ${id}
+      RETURNING id, name, role, institution, email, notes,
+                created_at AS "createdAt", updated_at AS "updatedAt"
+    `;
+    const educator = Array.isArray(result) ? result[0] : undefined;
+    if (!educator) return NextResponse.json({ error: "Educador não encontrado." }, { status: 404 });
+    return NextResponse.json({ educator });
+  } catch (error) {
+    console.error("Falha ao atualizar educador:", error);
+    return NextResponse.json({ error: "Não foi possível atualizar o educador." }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const id = Number(new URL(request.url).searchParams.get("id"));
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return NextResponse.json({ error: "Identificador inválido." }, { status: 400 });
+  }
+  try {
+    const sql = getSql();
+    const result = await sql`DELETE FROM educators WHERE id = ${id} RETURNING id`;
+    if (!Array.isArray(result) || result.length === 0) {
+      return NextResponse.json({ error: "Educador não encontrado." }, { status: 404 });
+    }
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Falha ao excluir educador:", error);
+    return NextResponse.json({ error: "Não foi possível excluir o educador." }, { status: 500 });
+  }
+}
