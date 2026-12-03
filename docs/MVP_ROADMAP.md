@@ -45,7 +45,12 @@ A IA é ferramenta de apoio. Não diagnostica, não rotula estudantes e não tom
 
 ## Fase 5 — Segurança, privacidade e qualidade
 
-- [ ] Definir autenticação e autorização antes de disponibilizar dados pessoais em uso real.
+- [x] Integrar Clerk para login, cadastro e sessão no Preview.
+- [x] Exigir sessão nas APIs de estudantes, educadores, perfis e inteligência.
+- [x] Adicionar owner_id e filtros por usuário nas operações de dados.
+- [ ] Executar migration 002 no Neon e atribuir registros legados ao primeiro usuário autorizado.
+- [ ] Testar isolamento entre duas contas distintas.
+- [ ] Promover chaves Clerk para Production somente após validação do Preview.
 - [ ] Impedir acesso indevido entre educadores/instituições.
 - [ ] Revisar validação de dados, exposição de erros e logs.
 - [ ] Documentar finalidade, dados coletados, retenção e exclusão.
