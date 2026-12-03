@@ -202,3 +202,18 @@
     font-size: 32px;
   }
 }
+
+
+/* Preferências de acessibilidade configuradas pelo educador */
+html.teia-large-text .teia-dashboard { font-size: 112%; }
+html.teia-large-text .teia-dashboard p,
+html.teia-large-text .teia-dashboard span,
+html.teia-large-text .teia-dashboard label,
+html.teia-large-text .teia-dashboard input,
+html.teia-large-text .teia-dashboard button { font-size: 1.06em; }
+html.teia-high-contrast .teia-dashboard { --dash-muted: #514b63; --dash-border: rgba(20, 15, 35, .28); }
+html.teia-high-contrast .teia-dashboard .teia-module-card,
+html.teia-high-contrast .teia-dashboard .teia-panel { border: 2px solid #514b63; }
+html.teia-reduce-motion .teia-dashboard *,
+html.teia-reduce-motion .teia-dashboard *::before,
+html.teia-reduce-motion .teia-dashboard *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
