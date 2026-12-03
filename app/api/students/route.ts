@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
+import { requireUserId } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -7,6 +8,8 @@ const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
 export async function GET() {
+  const { userId, response } = await requireUserId();
+  if (response) return response;
   try {
     const sql = getSql();
     const students = await sql`
@@ -14,6 +17,7 @@ export async function GET() {
              institution, notes, created_at AS "createdAt",
              updated_at AS "updatedAt"
       FROM students
+      WHERE owner_id = ${userId}
       ORDER BY created_at DESC
     `;
     return NextResponse.json({ students });
@@ -24,6 +28,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const { userId, response } = await requireUserId();
+  if (response) return response;
   let body: Record<string, unknown>;
   try { body = await request.json(); }
   catch { return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 }); }
@@ -34,9 +40,9 @@ export async function POST(request: NextRequest) {
   try {
     const sql = getSql();
     const result = await sql`
-      INSERT INTO students (name, age, class_name, institution, notes)
+      INSERT INTO students (owner_id, name, age, class_name, institution, notes)
       VALUES (
-        ${name}, ${text(body.age, 30)}, ${text(body.className, 120)},
+        ${userId}, ${name}, ${text(body.age, 30)}, ${text(body.className, 120)},
         ${text(body.institution, 180)}, ${text(body.notes, 5000)}
       )
       RETURNING id, name, age, class_name AS "className", institution, notes,
@@ -54,6 +60,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const { userId, response } = await requireUserId();
+  if (response) return response;
   let body: Record<string, unknown>;
   try { body = await request.json(); }
   catch { return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 }); }
@@ -72,7 +80,7 @@ export async function PATCH(request: NextRequest) {
           class_name = ${text(body.className, 120)},
           institution = ${text(body.institution, 180)},
           notes = ${text(body.notes, 5000)}, updated_at = NOW()
-      WHERE id = ${id}
+      WHERE id = ${id} AND owner_id = ${userId}
       RETURNING id, name, age, class_name AS "className", institution, notes,
                 created_at AS "createdAt", updated_at AS "updatedAt"
     `;
@@ -86,13 +94,15 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const { userId, response } = await requireUserId();
+  if (response) return response;
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isSafeInteger(id) || id <= 0) {
     return NextResponse.json({ error: "Identificador inválido." }, { status: 400 });
   }
   try {
     const sql = getSql();
-    const result = await sql`DELETE FROM students WHERE id = ${id} RETURNING id`;
+    const result = await sql`DELETE FROM students WHERE id = ${id} AND owner_id = ${userId} RETURNING id`;
     if (!Array.isArray(result) || result.length === 0) {
       return NextResponse.json({ error: "Estudante não encontrado." }, { status: 404 });
     }
