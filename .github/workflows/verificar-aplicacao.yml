@@ -6,6 +6,7 @@ on:
       - main
   push:
     branches:
+      - main
       - banco-postgresql
 
 jobs:
@@ -22,8 +23,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Validar e atualizar arquivo de dependências
-        run: npm install --package-lock-only
+      - name: Sincronizar lockfile com package.json
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Instalar dependências
         run: npm ci
