@@ -26,6 +26,7 @@ import type { CSSProperties, FormEvent, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import EducatorsModule from "./EducatorsModule";
 import TeiaIntelligenceModule from "./TeiaIntelligenceModule";
+import LearningProfilesModule from "./LearningProfilesModule";
 
 const menuItems = [
   { name: "Visão Geral", icon: LayoutDashboard },
@@ -59,6 +60,9 @@ export default function Dashboard() {
 
       case "TEIA Intelligence":
         return <TeiaIntelligenceModule />;
+
+      case "Aprendizagem":
+        return <LearningProfilesModule />;
 
       case "Aprendizagem":
         return (
