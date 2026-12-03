@@ -65,7 +65,11 @@ Acesse http://localhost:3000.
 | `/api/learning-profiles` | GET, POST, PATCH, DELETE | Perfis vinculados a estudantes e educadores |
 | `/api/intelligence` | POST | Solicitar análise pedagógica à IA |
 
-As rotas de estudantes e educadores utilizam PostgreSQL. A rota de inteligência depende de `GROQ_API_KEY`.
+As rotas de estudantes, educadores e perfis utilizam PostgreSQL e exigem sessão autenticada via Clerk. A rota de inteligência também exige sessão e depende de `GROQ_API_KEY`.
+
+### Autenticação e isolamento
+
+Configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` e `CLERK_SECRET_KEY` na Vercel. A migration `database/migrations/002_isolamento_por_usuario.sql` adiciona `owner_id` para separar registros por conta. Execute-a no Neon antes de testar as rotas autenticadas. Registros antigos ficam sem proprietário (`owner_id IS NULL`) até serem atribuídos explicitamente ao usuário responsável; não serão exibidos automaticamente a outras contas.
 
 ## Plano para concluir o MVP
 
