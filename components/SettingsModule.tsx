@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, SlidersHorizontal, Accessibility, Save, Check, LoaderCircle } from "lucide-react";
+import { Building2, SlidersHorizontal, Accessibility, Save } from "lucide-react";
 
 type Settings = {
   platformProfile: { name: string; description: string; institution: string };
@@ -27,6 +27,12 @@ export default function SettingsModule() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("teia-large-text", settings.accessibility.largeText);
+    document.documentElement.classList.toggle("teia-high-contrast", settings.accessibility.highContrast);
+    document.documentElement.classList.toggle("teia-reduce-motion", settings.accessibility.reduceMotion);
+  }, [settings.accessibility]);
 
   useEffect(() => {
     let cancelled = false;
