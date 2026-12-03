@@ -64,21 +64,6 @@ export default function Dashboard() {
       case "Aprendizagem":
         return <LearningProfilesModule />;
 
-      case "Aprendizagem":
-        return (
-          <ModulePage
-            icon={BookOpen}
-            title="Aprendizagem"
-            description="Organize experiências, atividades e possibilidades de aprendizagem."
-            tag="EXPERIÊNCIAS DE APRENDIZAGEM"
-            action="Criar atividade"
-          >
-            <ModuleCard title="Atividades" description="Organize atividades educacionais acessíveis." />
-            <ModuleCard title="Trilhas de aprendizagem" description="Estruture percursos de aprendizagem flexíveis." />
-            <ModuleCard title="Adaptações" description="Explore diferentes formas de apresentar conteúdos." />
-          </ModulePage>
-        );
-
       case "Configurações":
         return (
           <ModulePage
