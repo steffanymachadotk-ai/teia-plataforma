@@ -14,18 +14,18 @@ A IA é ferramenta de apoio. Não diagnostica, não rotula estudantes e não tom
 - [x] Criar branch de trabalho `docs/auditoria-mvp`.
 - [x] Mapear rotas de estudantes, educadores e inteligência.
 - [x] Identificar a migração inicial e a conexão PostgreSQL.
-- [ ] Atualizar documentação para refletir o código atual.
-- [ ] Revisar componentes de estudantes, painel e configuração de build.
+- [x] Atualizar documentação para refletir o código atual.
+- [x] Revisar componentes de estudantes, painel e configuração de build.
 - [ ] Executar build e lint em ambiente de CI.
 
 ## Fase 2 — Dados e perfis de aprendizagem
 
-- [ ] Conferir o modelo de dados de `learning_profiles`.
-- [ ] Definir quais informações são estritamente necessárias e evitar dados sensíveis desnecessários.
-- [ ] Implementar API para criar, consultar, atualizar e excluir perfis.
-- [ ] Relacionar perfil, estudante e educador com integridade referencial.
-- [ ] Integrar a interface de perfis ao cadastro e à consulta de estudantes.
-- [ ] Testar validação, erros, exclusão e persistência.
+- [x] Conferir o modelo de dados de `learning_profiles`.
+- [x] Definir campos do perfil limitados a preferências e estratégias; orientar a não inserir diagnósticos ou dados clínicos.
+- [x] Implementar API para criar, consultar, atualizar e excluir perfis.
+- [x] Relacionar perfil, estudante e educador com integridade referencial.
+- [x] Integrar a interface de perfis ao cadastro e à consulta de estudantes.
+- [x] Validar manualmente cadastro, consulta após atualização, edição e exclusão com registros fictícios no Preview.
 
 ## Fase 3 — Inteligência pedagógica e atividades
 
