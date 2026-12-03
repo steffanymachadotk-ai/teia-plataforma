@@ -27,6 +27,7 @@ import type { LucideIcon } from "lucide-react";
 import EducatorsModule from "./EducatorsModule";
 import TeiaIntelligenceModule from "./TeiaIntelligenceModule";
 import LearningProfilesModule from "./LearningProfilesModule";
+import SettingsModule from "./SettingsModule";
 
 const menuItems = [
   { name: "Visão Geral", icon: LayoutDashboard },
@@ -65,18 +66,7 @@ export default function Dashboard() {
         return <LearningProfilesModule />;
 
       case "Configurações":
-        return (
-          <ModulePage
-            icon={Settings}
-            title="Configurações"
-            description="Organize as preferências e informações gerais da plataforma."
-            tag="ADMINISTRAÇÃO"
-          >
-            <ModuleCard title="Perfil da plataforma" description="Informações gerais e identidade da TEIA." />
-            <ModuleCard title="Preferências" description="Personalização das preferências de uso." />
-            <ModuleCard title="Acessibilidade" description="Opções para uma experiência mais acessível." />
-          </ModulePage>
-        );
+        return <SettingsModule />;
 
       default:
         return <Overview onNavigate={setActiveMenu} />;
