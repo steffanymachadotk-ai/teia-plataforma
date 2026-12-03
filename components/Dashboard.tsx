@@ -26,6 +26,7 @@ import type { CSSProperties, FormEvent, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import EducatorsModule from "./EducatorsModule";
 import TeiaIntelligenceModule from "./TeiaIntelligenceModule";
+import LearningProfilesModule from "./LearningProfilesModule";
 
 const menuItems = [
   { name: "Visão Geral", icon: LayoutDashboard },
@@ -61,19 +62,7 @@ export default function Dashboard() {
         return <TeiaIntelligenceModule />;
 
       case "Aprendizagem":
-        return (
-          <ModulePage
-            icon={BookOpen}
-            title="Aprendizagem"
-            description="Organize experiências, atividades e possibilidades de aprendizagem."
-            tag="EXPERIÊNCIAS DE APRENDIZAGEM"
-            action="Criar atividade"
-          >
-            <ModuleCard title="Atividades" description="Organize atividades educacionais acessíveis." />
-            <ModuleCard title="Trilhas de aprendizagem" description="Estruture percursos de aprendizagem flexíveis." />
-            <ModuleCard title="Adaptações" description="Explore diferentes formas de apresentar conteúdos." />
-          </ModulePage>
-        );
+        return <LearningProfilesModule />;
 
       case "Configurações":
         return (
