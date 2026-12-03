@@ -62,6 +62,7 @@ Acesse http://localhost:3000.
 |---|---|---|
 | `/api/students` | GET, POST, PATCH, DELETE | Operações de estudantes |
 | `/api/educators` | GET, POST, PATCH, DELETE | Operações de educadores |
+| `/api/learning-profiles` | GET, POST, PATCH, DELETE | Perfis vinculados a estudantes e educadores |
 | `/api/intelligence` | POST | Solicitar análise pedagógica à IA |
 
 As rotas de estudantes e educadores utilizam PostgreSQL. A rota de inteligência depende de `GROQ_API_KEY`.
