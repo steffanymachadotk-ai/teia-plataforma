@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireUserId } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -6,6 +7,8 @@ const clean = (value: unknown, max = 3000) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
 export async function POST(request: NextRequest) {
+  const { response } = await requireUserId();
+  if (response) return response;
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
