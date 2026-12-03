@@ -1,0 +1,74 @@
+# Roadmap de conclusão — MVP funcional da TEIA
+
+Este documento acompanha a conclusão do MVP. Os itens abaixo são metas de trabalho, não declarações de funcionalidades já concluídas.
+
+## Critério de aceite do MVP
+
+Um educador consegue gerenciar seus registros, cadastrar estudantes, registrar e consultar informações pedagógicas necessárias, solicitar uma adaptação de atividade com IA, revisar o resultado e manter o histórico necessário. Os dados persistem no PostgreSQL e a aplicação apresenta erros de forma compreensível.
+
+A IA é ferramenta de apoio. Não diagnostica, não rotula estudantes e não toma decisões pedagógicas no lugar do educador.
+
+## Fase 1 — Auditoria e documentação
+
+- [x] Confirmar branch padrão `main` e repositório.
+- [x] Criar branch de trabalho `docs/auditoria-mvp`.
+- [x] Mapear rotas de estudantes, educadores e inteligência.
+- [x] Identificar a migração inicial e a conexão PostgreSQL.
+- [ ] Atualizar documentação para refletir o código atual.
+- [ ] Revisar componentes de estudantes, painel e configuração de build.
+- [ ] Executar build e lint em ambiente de CI.
+
+## Fase 2 — Dados e perfis de aprendizagem
+
+- [ ] Conferir o modelo de dados de `learning_profiles`.
+- [ ] Definir quais informações são estritamente necessárias e evitar dados sensíveis desnecessários.
+- [ ] Implementar API para criar, consultar, atualizar e excluir perfis.
+- [ ] Relacionar perfil, estudante e educador com integridade referencial.
+- [ ] Integrar a interface de perfis ao cadastro e à consulta de estudantes.
+- [ ] Testar validação, erros, exclusão e persistência.
+
+## Fase 3 — Inteligência pedagógica e atividades
+
+- [ ] Revisar validação de entrada, limites e tratamento de erros da rota de IA.
+- [ ] Definir um formato consistente para a atividade adaptada e seus metadados.
+- [ ] Garantir que prompts não recebam nomes ou identificadores de estudantes.
+- [ ] Permitir ao educador revisar e ajustar a proposta antes de considerá-la final.
+- [ ] Registrar atividades e resultados necessários no banco, sem armazenar dados excessivos.
+- [ ] Testar respostas válidas, inválidas, indisponibilidade e limite da API.
+
+## Fase 4 — Fluxo principal do educador
+
+- [ ] Revisar o painel e a navegação entre estudantes, perfis e inteligência.
+- [ ] Exibir estados de carregamento, vazio, sucesso e erro.
+- [ ] Garantir que alterações e exclusões sejam refletidas após recarregar a página.
+- [ ] Verificar responsividade e acessibilidade básica.
+
+## Fase 5 — Segurança, privacidade e qualidade
+
+- [ ] Definir autenticação e autorização antes de disponibilizar dados pessoais em uso real.
+- [ ] Impedir acesso indevido entre educadores/instituições.
+- [ ] Revisar validação de dados, exposição de erros e logs.
+- [ ] Documentar finalidade, dados coletados, retenção e exclusão.
+- [ ] Revisar dependências e variáveis de ambiente.
+- [ ] Adicionar testes automatizados aos fluxos críticos.
+
+## Fase 6 — Entrega
+
+- [ ] Atualizar documentação de instalação, migrações e variáveis.
+- [ ] Executar lint e build com sucesso.
+- [ ] Testar os fluxos em Preview da Vercel.
+- [ ] Revisar cada PR antes de integrar à `main`.
+- [ ] Validar o deploy de produção após a integração final.
+
+## Fluxo Git obrigatório
+
+1. Criar uma branch a partir da `main` atual.
+2. Fazer alterações somente na branch de trabalho.
+3. Abrir um PR pequeno, com objetivo e testes descritos.
+4. Conferir diff e resultado do CI/Preview.
+5. Integrar somente após revisão e validação.
+6. Atualizar a branch de trabalho a partir da `main` para a próxima etapa.
+
+## Limites do MVP
+
+Não fazem parte desta primeira entrega: aplicativo móvel nativo, marketplace de conteúdos, análise preditiva de desempenho, diagnóstico automatizado ou decisões automáticas sobre estudantes.
